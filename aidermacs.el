@@ -798,7 +798,13 @@ Sends the \"/ls\" command and displays the results in a Dired buffer."
          (kill-buffer buf-name))
        (if files
            (let* ((root (aidermacs-project-root))
-                  (files-arg (mapconcat #'shell-quote-argument files " "))
+                  (files-arg (mapconcat
+                              #'shell-quote-argument
+                              (mapcar
+                               (lambda (file)
+                                 (replace-regexp-in-string " (read-only)$" "" file))
+                               files)
+                              " "))
                   (cmd (format "find %s %s" files-arg (car find-ls-option))))
              (find-dired-with-command root cmd)
              (let ((buf (get-buffer "*Find*")))
